@@ -22,7 +22,7 @@ async function accountRequest(path, {method = "GET", body, token} = {}) {
   return value;
 }
 
-export function AccountAccess({children}) {
+export function AccountAccess({children, intent = "sign-in"}) {
   const [session, setSession] = useState(null);
   const [error, setError] = useState("");
   const load = async () => {
@@ -40,7 +40,7 @@ export function AccountAccess({children}) {
   useEffect(() => { if (session && !session.authenticated) clearWorkspaceReference(); }, [session]);
   if (!session) return <main className="authPage"><section className="authCard"><p className="authEyebrow">BUSINESS INSIGHTS</p><h1>{error ? "Connection interrupted" : "Opening your workspace…"}</h1>{error && <><p className="authError" role="alert">{error}</p><button className="authPrimary" onClick={load}>Try again</button></>}</section></main>;
   // Mount the dashboard only after authentication; a fresh page also replaces pre-login client state.
-  if (!session.authenticated) return <SignIn session={session} onSignedIn={() => window.location.reload()} />;
+  if (!session.authenticated) return <SignIn session={session} intent={intent} onSignedIn={() => window.location.reload()} />;
   const accounts = session.authMode === "accounts";
   // Keep the account page mounted while routes change, just like the dataset and conversation panels.
   return children({user: session.user, accountPage: accounts ? <AccountPage session={session} /> : <>
@@ -49,10 +49,14 @@ export function AccountAccess({children}) {
   </>});
 }
 
-function SignIn({session, onSignedIn}) {
-  const [registering, setRegistering] = useState(false);
+function SignIn({session, intent, onSignedIn}) {
+  const [registering, setRegistering] = useState(() => Boolean(session.registrationOpen && intent === "register"));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setRegistering(Boolean(session.registrationOpen && intent === "register"));
+    setError("");
+  }, [intent, session.registrationOpen]);
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -70,6 +74,7 @@ function SignIn({session, onSignedIn}) {
   };
   return <main className="authPage">
     <div className="authIntroduction">
+      <a className="authHomeLink" href="#home">AI Business Insights · Product home</a>
       <p className="authEyebrow">AI BUSINESS INSIGHTS</p>
       <h1>Your data.<br />A clearer picture.</h1>
       <p>Turn your spreadsheets into useful dashboards and conversations.</p>

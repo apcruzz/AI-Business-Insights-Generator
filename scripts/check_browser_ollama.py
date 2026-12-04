@@ -54,7 +54,7 @@ def main():
                 local_requests, backend_requests, errors = [], [], []
                 page.on('request', lambda request: (local_requests if request.url.startswith('http://127.0.0.1:11434') else backend_requests).append(request.url.split('?')[0]))
                 page.on('pageerror', lambda error: errors.append(str(error)))
-                page.goto(os.environ['PUBLIC_ORIGIN'])
+                page.goto(os.environ['PUBLIC_ORIGIN'] + '/#change-dataset')
                 page.wait_for_selector('#inspectButton')
                 page.wait_for_timeout(500)
                 assert not local_requests, 'Page load must not contact localhost Ollama'

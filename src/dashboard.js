@@ -1,3 +1,4 @@
+import {isLandingRoute} from "./page-routes.js";
 import {BrowserOllama, runBrowserAnalyst} from "./browser-ollama.js";
 import {SAMPLE_DATASETS} from "./sample-datasets.js";
 import {BUSINESS_FIELDS, CHARTS, businessProfile, chartPlan, chartTitle} from "./business-config.js";
@@ -31,6 +32,8 @@ import {
 // Keep state and handlers inside the initializer called by App after mounting.
 export function initDashboard() {
 document.body.classList.add("workspaceMode");
+// Keep the node for cleanup even when React has already removed the workspace.
+const dashboardMainElement = $("dashboardMain");
 
 // Shared app state. `data` holds normalized rows returned by the Python server.
 let data = [],
@@ -80,7 +83,7 @@ let previewView = "charts", previewChartIndex = 0;
 let conversationState = "open";
 // Capture once: slow model discovery must not mistake a newly uploaded file for a previous workspace.
 const workspaceReference = readWorkspaceReference();
-let workspaceRestoring = Boolean(workspaceReference), workspaceTimer = null, workspaceRevision = Date.now(), savedWorkspaceKey = "", pendingBrowserMode = "";
+let workspaceRestoring = Boolean(workspaceReference), workspaceTimer = null, workspaceRevision = Date.now(), savedWorkspaceKey = "", pendingBrowserMode = "", pendingWorkspaceState = null;
 const compactPreview = window.matchMedia("(max-width: 1200px)");
 const mobileSidebar = window.matchMedia("(max-width: 760px)");
 let sidebarCollapsed = false;
@@ -617,13 +620,16 @@ function workspaceState() {
 }
 function scheduleWorkspaceSave() {
   if (disposed || workspaceRestoring || !/^[A-Za-z0-9_-]{32}$/.test(meta.datasetId || "")) return;
+  // Capture while controls are mounted, so a route unmount can flush a pending save.
+  pendingWorkspaceState = workspaceState();
   clearTimeout(workspaceTimer);
   workspaceTimer = setTimeout(saveWorkspace, 800);
 }
 function saveWorkspace() {
   clearTimeout(workspaceTimer);
   if (disposed || workspaceRestoring || !/^[A-Za-z0-9_-]{32}$/.test(meta.datasetId || "")) return;
-  const state = workspaceState(), key = JSON.stringify([meta.datasetId, state]);
+  const state = pendingWorkspaceState || workspaceState(), key = JSON.stringify([meta.datasetId, state]);
+  pendingWorkspaceState = null;
   if (key === savedWorkspaceKey) return;
   savedWorkspaceKey = key;
   workspaceRevision = Math.max(Date.now(), workspaceRevision + 1);
@@ -2895,6 +2901,8 @@ $("previewChartSelect").onchange = () => changePreviewChart(Number($("previewCha
 $("previewPreviousChart").onclick = () => changePreviewChart(previewChartIndex - 1);
 $("previewNextChart").onclick = () => changePreviewChart(previewChartIndex + 1);
 const followPageHash = () => {
+  // The product page owns these anchors; it unmounts this controller.
+  if (isLandingRoute(window.location.hash)) return;
   // Navigation reuses mounted data; refresh recovery restores the authenticated server-side dataset separately.
   const page = pageFromHash();
   if (page) showPage(page, false);
@@ -2984,5 +2992,5 @@ const changeChartType = event => {
 };
 $("dashboardMain").addEventListener("change", changeChartType);
 // React can unmount this controller: detach observers/listeners to avoid duplicate work after remounting.
-return () => { disposed = true; clearTimeout(workspaceTimer); window.removeEventListener("pagehide", saveWorkspace); revision++; overview.dispose(); discoveryController.abort(); localAnalysisController?.abort(); localAnalysisController = null; browserOllama.disconnect(); window.removeEventListener("hashchange", followPageHash); window.removeEventListener("keydown", restoreConversationOnEscape); previewChartObserver.disconnect(); compactPreview.removeEventListener("change", resizePreview); mobileSidebar.removeEventListener("change", syncSidebar); $("dashboardMain").removeEventListener("change", changeChartType); document.body.classList.remove("workspaceMode", "sidebarCollapsed"); delete document.body.dataset.conversationState; };
+return () => { if (pendingWorkspaceState) saveWorkspace(); disposed = true; clearTimeout(workspaceTimer); window.removeEventListener("pagehide", saveWorkspace); revision++; overview.dispose(); discoveryController.abort(); localAnalysisController?.abort(); localAnalysisController = null; browserOllama.disconnect(); window.removeEventListener("hashchange", followPageHash); window.removeEventListener("keydown", restoreConversationOnEscape); previewChartObserver.disconnect(); compactPreview.removeEventListener("change", resizePreview); mobileSidebar.removeEventListener("change", syncSidebar); dashboardMainElement.removeEventListener("change", changeChartType); document.body.classList.remove("workspaceMode", "sidebarCollapsed", "previewMode", "detailMode", "overviewMode", "previewFiltersOpen"); delete document.body.dataset.conversationState; };
 }
