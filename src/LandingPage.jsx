@@ -137,7 +137,7 @@ function WorkflowGraphic() {
   return <div className="lpFlowGraphic" ref={motion} data-replay="idle" aria-hidden="true">
     <div className="lpFlowLines"><span /><span /><span /></div>
     <div className="lpFlowNode lpFlowFile"><Icon name="file" size={26} /><span>YOUR DATA</span><b>monthly_sales.csv</b><div className="lpSheetRows"><i /><i /><i /><i /></div><small>CSV · XLSX · XLS</small></div>
-    <div className="lpFlowNode lpFlowProcess"><span className="lpProcessHalo" /><Icon name="sparkle" size={34} /><b>A clearer picture</b><small>Map. Calculate. Explore.</small></div>
+    <div className="lpFlowNode lpFlowProcess"><div className="lpProcessOrb"><span className="lpProcessHalo" /><Icon name="sparkle" size={48} /></div><b>A clearer picture</b><small>Map. Calculate. Explore.</small></div>
     <div className="lpFlowNode lpFlowResult"><Icon name="chart" size={26} /><span>YOUR PERSPECTIVE</span><div className="lpFlowBars">{[42, 64, 51, 83, 70, 94].map((height, i) => <i key={i} style={{"--bar-height": `${height}%`, "--bar-delay": `${i * .12}s`}} />)}</div><small>Insights grounded in your data</small></div>
   </div>;
 }
