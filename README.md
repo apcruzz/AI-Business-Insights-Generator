@@ -2,6 +2,16 @@
 
 A business dashboard with account access, CSV/Excel uploads, column suggestions, automatic charts, calculated insights, and optional AI conversations through Ollama, Google Gemini, or GroqCloud GPT-OSS 120B.
 
+## Product landing page
+
+The root URL opens a responsive product page with an interactive, fictional dashboard preview. Switch between Café, Retail, and Salon, select a three- or six-month period, and focus or click a month to explore its value. The workflow graphic animates the journey from a spreadsheet to a dashboard. Graphics play a short animation on entering the viewport, then stay still until you scroll away and return or refresh the page. Reduced-motion system preferences suppress these animations.
+
+**Get started** opens account registration when the hosted service allows it. **Sign in** opens the existing login flow. Local development opens the workspace directly after either action, without requiring a hosted account. Existing `/#business-overview`, `/#detailed-dashboard`, `/#change-dataset`, and `/#account` links continue to work. The workspace sidebar logo returns to the landing page; returning to the workspace uses the existing temporary dataset recovery.
+
+The preview makes no account, dataset, model-discovery, or AI requests. Its provider controls explain Gemini, Groq, and local Ollama without connecting to them. All sample figures are illustrative. Authentication, API protections, and the temporary storage limits remain in the backend. A team-demo service configured for HTTP Basic authentication still requires its credentials before serving the site.
+
+Implementation: `src/LandingPage.jsx`, `src/landing.css`, and `src/page-routes.js`. Preview locally with the commands below. After `npm run build`, run `.venv/bin/python -m scripts.check_landing_ui` for the Chrome/Playwright interaction, mobile, reduced-motion, and workspace-entry checks. These checks use fictional fixtures and mocked AI, with no production credentials.
+
 The dashboard and Ollama run on your computer without API keys or subscriptions. Uploaded files are processed in memory and are not saved by the server. Gemini and Groq are optional cloud choices requiring their own backend API keys and internet access. Selecting Gemini or a connected local Ollama model generates an automatic overview in the existing Business assistant conversation. The overview sends compact dataset context and verified aggregate results; follow-up questions also send relevant recent conversation, column metadata and sample values to the selected provider. API project access, usage limits and any charges depend on your account. Existing local and calculated modes remain available.
 
 ## Gemini overview and chat

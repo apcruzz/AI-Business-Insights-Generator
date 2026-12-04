@@ -71,7 +71,7 @@ def main():
                                   headers={'Access-Control-Allow-Origin': origin})
 
                 page.route('http://127.0.0.1:11434/**', fake_local)
-                page.goto(origin)
+                page.goto(origin + '/#change-dataset')
                 check_header(page)
                 check_menu(page, expect)
                 page.locator('#upload').set_input_files(str(source))

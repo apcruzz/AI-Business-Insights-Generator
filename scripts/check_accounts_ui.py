@@ -48,6 +48,8 @@ def main():
                 page.on('request', lambda request: local_requests.append(request.url) if request.url.startswith('http://127.0.0.1:11434') else None)
                 password = 'fictional-browser-password'
                 page.goto(origin)
+                expect(page.locator('#landing-title')).to_be_visible()
+                page.locator('.lpSignIn').click()
                 expect(page.locator('#authTitle')).to_have_text('Welcome back')
                 assert page.locator('#dashboardMain').count() == 0
                 assert not local_requests
