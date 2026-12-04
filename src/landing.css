@@ -117,35 +117,35 @@ body.landingMode #root { display: block; height: auto; }
 .lpPreviewCaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: #66718a; font-size: 14px; }
 .lpPreviewCaption > span:last-child { display: flex; align-items: center; gap: 5px; }
 .lpProofBand { border-top: 1px solid var(--lp-line); border-bottom: 1px solid var(--lp-line); background: #fafbff; }
-.lpProofGrid { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 29px; }
-.lpProofGrid > div { display: flex; padding-inline: 16px; align-items: center; justify-content: center; gap: 11px; border-right: 1px solid #e6eaf4; }
-.lpProofGrid > div:first-child { justify-content: flex-start; padding-left: 0; }
-.lpProofGrid > div:last-child { border-right: 0; padding-right: 0; justify-content: flex-end; }
-.lpProofGrid strong { font-size: 18px; letter-spacing: -.5px; font-weight: 700; white-space: nowrap; }
-.lpProofGrid span { max-width: 130px; color: #5c6882; font-size: 14px; line-height: 1.6; }
+.lpProofGrid { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 38px; }
+.lpProofGrid > div { display: flex; flex-direction: column; padding-inline: 20px; align-items: center; justify-content: flex-start; gap: 9px; text-align: center; border-right: 1px solid #e6eaf4; }
+.lpProofGrid > div:last-child { border-right: 0; }
+.lpProofGrid strong { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.2; letter-spacing: -.8px; font-weight: 750; }
+.lpProofGrid span { max-width: 230px; color: #5c6882; font-size: 16px; line-height: 1.6; }
 .lpSection { padding-block: 93px; }
 .lpSectionHeading { text-align: center; }
 .lpSectionHeading h2, .lpFeatureHeading h2, .lpAICopy h2, .lpFAQSection h2 { margin-top: 15px; font-size: 39px; line-height: 1.25; letter-spacing: -1.8px; font-weight: 700; }
 .lpSectionHeading h2 > span, .lpFeatureHeading h2 > span, .lpAICopy h2 > span, .lpFAQSection h2 > span { color: #667493; }
 .lpSectionHeading > p:last-child { margin-top: 17px; color: #5c6882; font-size: 14px; line-height: 1.9; }
-.lpFlowGraphic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 34px; max-width: 800px; margin: 46px auto 35px; min-height: 215px; }
-.lpFlowNode { position: relative; z-index: 1; width: 220px; padding: 19px; border: 1px solid #e7ebf5; border-radius: 12px; background: #fff; box-shadow: 0 8px 25px rgb(43 63 120 / 4%); }
-.lpFlowNode > svg { color: #818feb; margin-bottom: 10px; }
+.lpFlowGraphic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 40px; max-width: 1100px; margin: 52px auto 42px; min-height: 300px; }
+.lpFlowNode { position: relative; z-index: 1; width: 300px; padding: 26px; border: 1px solid #e7ebf5; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px rgb(43 63 120 / 4%); }
+.lpFlowNode > svg { width: 36px; height: 36px; color: #818feb; margin-bottom: 16px; }
 .lpFlowNode > span:not(.lpProcessHalo) { display: block; font-size: 14px; letter-spacing: 1px; color: #a3acc0; }
 .lpFlowNode b { display: block; color: #69758f; font-size: 14px; font-weight: 600; margin-top: 2px; }
 .lpFlowNode small { display: block; margin-top: 12px; color: #a4adc0; font-size: 14px; }
-.lpSheetRows { display: grid; gap: 6px; margin-top: 14px; }
-.lpSheetRows i { height: 5px; background: repeating-linear-gradient(90deg, #e9ecf6 0 27%, transparent 27% 31%); border-radius: 2px; }
+.lpSheetRows { display: grid; gap: 8px; margin-top: 20px; }
+.lpSheetRows i { height: 7px; background: repeating-linear-gradient(90deg, #e9ecf6 0 27%, transparent 27% 31%); border-radius: 2px; }
 .lpSheetRows i:first-child { background: repeating-linear-gradient(90deg, #d7dff9 0 27%, transparent 27% 31%); }
-.lpFlowProcess { display: flex; flex-direction: column; align-items: center; justify-content: center; background: transparent; width: 200px; padding: 25px 0; border: 0; box-shadow: none; }
-.lpFlowProcess > svg { position: relative; z-index: 1; margin: 0 0 31px; color: #8990e5; }
+.lpFlowProcess { display: flex; flex-direction: column; align-items: center; justify-content: center; background: transparent; width: 260px; padding: 26px 0; border: 0; box-shadow: none; }
+.lpProcessOrb { position: relative; display: grid; place-items: center; width: 128px; height: 128px; flex-shrink: 0; margin-bottom: 22px; }
+.lpProcessOrb > svg { position: relative; z-index: 1; width: 48px; height: 48px; color: #8990e5; }
 .lpFlowProcess b { color: #737e9c; }
-.lpProcessHalo { position: absolute; top: 2px; width: 90px; height: 90px; border: 1px solid #e5e8fb; border-radius: 50%; background: radial-gradient(circle, #eeedff, #fafbff 65%); }
+.lpProcessHalo { position: absolute; inset: 0; width: 100%; height: 100%; border: 1px solid #e5e8fb; border-radius: 50%; background: radial-gradient(circle, #eeedff, #fafbff 65%); }
 .lpProcessHalo::before, .lpProcessHalo::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1px dashed #e8eafb; }
 .lpProcessHalo::after { inset: -21px; border: 1px solid #f0f1fb; }
-.lpFlowLines { position: absolute; top: 48%; left: 100px; right: 100px; height: 1px; display: flex; align-items: center; justify-content: space-around; background: #e7eafb; }
+.lpFlowLines { position: absolute; top: calc(50% - 44px); left: 140px; right: 140px; height: 1px; display: flex; align-items: center; justify-content: space-around; background: #e7eafb; }
 .lpFlowLines span { width: 8px; height: 5px; border-radius: 3px; background: #bac3f6; opacity: 0; }
-.lpFlowBars { display: flex; align-items: flex-end; gap: 9px; height: 60px; margin-top: 15px; border-bottom: 1px solid #e7eaf5; }
+.lpFlowBars { display: flex; align-items: flex-end; gap: 12px; height: 100px; margin-top: 20px; border-bottom: 1px solid #e7eaf5; }
 .lpFlowBars i { flex: 1; height: var(--bar-height); background: #bec6f8; border-radius: 3px 3px 0 0; transform-origin: bottom; }
 .lpFlowBars i:nth-child(2n) { background: #8a99ed; }
 .lpSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 65px; margin-top: 25px; }
@@ -243,8 +243,8 @@ body.landingMode #root { display: block; height: auto; }
 .lpPreviewCaption { font-size: 12px; }
 .lpExampleFootnote { font-size: 13px; }
 .lpEyebrow, .lpHeroCopy > .lpEyebrow { font-size: 12px; color: #53618b; }
-.lpFlowNode > span:not(.lpProcessHalo), .lpFlowNode small { font-size: 12px; }
-.lpFlowNode b { font-size: 14px; color: #35466a; }
+.lpFlowNode > span:not(.lpProcessHalo), .lpFlowNode small { font-size: 14px; }
+.lpFlowNode b { font-size: 18px; color: #35466a; }
 .lpHeroDescription { color: #5c6882; font-size: 17px; }
 @keyframes lp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes lp-appear { from { opacity: 0; } to { opacity: 1; } }
@@ -298,7 +298,7 @@ body.landingMode #root { display: block; height: auto; }
   .lpDemoDate { display: flex; }
   .lpDemoBottom { grid-template-columns: 1fr 1.1fr; }
   .lpProofGrid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-  .lpProofGrid > div { justify-content: flex-start !important; border: 0; padding: 0; }
+  .lpProofGrid > div { border: 0; padding: 0; }
   .lpSteps { gap: 28px; }
   .lpFeatureHeading { align-items: start; }
   .lpFeatureHeading h2, .lpSectionHeading h2, .lpAICopy h2, .lpFAQSection h2 { font-size: 34px; }
@@ -358,23 +358,23 @@ body.landingMode #root { display: block; height: auto; }
   .lpMixLegend > span, .lpDemoInsight p, .lpDemoInsight > span { font-size: 14px; }
   .lpPreviewCaption { flex-direction: column; gap: 5px; font-size: 12px; }
   .lpProofGrid { gap: 24px 16px; padding-block: 28px; }
-  .lpProofGrid > div { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .lpProofGrid strong { font-size: 21px; }
+  .lpProofGrid > div { gap: 8px; }
+  .lpProofGrid strong { font-size: 24px; }
   .lpProofGrid span { max-width: none; font-size: 14px; }
   .lpSection { padding-block: 60px; }
   .lpEyebrow { font-size: 12px; letter-spacing: 1px; }
   .lpSectionHeading h2, .lpFeatureHeading h2, .lpAICopy h2, .lpFAQSection h2 { font-size: 32px; letter-spacing: -1.2px; }
-  .lpFlowGraphic { gap: 16px; min-height: 140px; margin-block: 34px 24px; }
+  .lpFlowGraphic { gap: 16px; min-height: 190px; margin-block: 40px 30px; }
   .lpFlowNode { width: 34%; padding: 14px; border-radius: 9px; }
   .lpFlowNode > span:not(.lpProcessHalo), .lpFlowNode small, .lpFlowNode b { display: none; }
-  .lpFlowNode > svg { width: 22px; height: 22px; }
+  .lpFlowNode > svg { width: 28px; height: 28px; }
   .lpFlowProcess { width: 28%; padding: 0; }
-  .lpFlowProcess > svg { margin: 0; }
-  .lpProcessHalo { top: -21px; height: 65px; width: 65px; }
+  .lpProcessOrb { width: clamp(68px, 14vw, 96px); height: clamp(68px, 14vw, 96px); margin: 0; }
+  .lpProcessOrb > svg { width: 34px; height: 34px; }
   .lpProcessHalo::before { inset: -7px; }
   .lpProcessHalo::after { inset: -14px; }
-  .lpFlowLines { left: 15%; right: 15%; }
-  .lpFlowBars { height: 50px; gap: 5px; margin-top: 9px; }
+  .lpFlowLines { top: 50%; left: 15%; right: 15%; }
+  .lpFlowBars { height: 80px; gap: 6px; margin-top: 14px; }
   .lpSteps { grid-template-columns: 1fr; gap: 28px; margin-top: 35px; }
   .lpSteps article { position: relative; padding: 0 0 0 53px; }
   .lpStepIcon { position: absolute; left: 0; top: 2px; width: 35px; height: 35px; }
