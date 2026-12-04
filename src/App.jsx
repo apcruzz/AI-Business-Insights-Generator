@@ -1,11 +1,13 @@
 // Page structure and stable element IDs; dashboard.js fills these containers and handles events.
 import { SAMPLE_DATASETS } from "./sample-datasets.js";
 import { BUSINESSES } from "./business-config.js";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { initDashboard } from "./dashboard.js";
 import { AccountAccess } from "./AccountAccess.jsx";
 import { OverviewPreview } from "./OverviewPreview.jsx";
 import { HeaderNavigation } from "./HeaderNavigation.jsx";
+import { LandingPage } from "./LandingPage.jsx";
+import { isLandingRoute } from "./page-routes.js";
 import "./styles.css";
 // Load setup.css after the base stylesheet so its layout overrides win.
 import "./setup.css";
@@ -18,8 +20,19 @@ import "./workspace-theme.css";
 import "./conversation-window.css";
 
 export default function App() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const followHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, []);
+  useEffect(() => {
+    if (!isLandingRoute(hash)) document.title = "AI Business Insights · Workspace";
+  }, [hash]);
+  // The public product page is independent of private datasets and AI connections.
+  if (isLandingRoute(hash)) return <LandingPage />;
   // Authentication wraps the whole workspace so protected UI never mounts for signed-out visitors.
-  return <AccountAccess>{({accountPage, user}) => <Dashboard accountPage={accountPage} user={user} />}</AccountAccess>;
+  return <AccountAccess intent={hash === "#create-account" ? "register" : "sign-in"}>{({accountPage, user}) => <Dashboard accountPage={accountPage} user={user} />}</AccountAccess>;
 }
 
 function ConversationWindowButton({id, action, label}) {

@@ -248,7 +248,7 @@ def main():
                 route.fulfill(json=result)
 
             page.route('**/api/**', api)
-            page.goto(origin)
+            page.goto(origin + '/#change-dataset')
             for width, height in [(1440, 1000), (390, 844)]:
                 page.set_viewport_size({'width': width, 'height': height})
                 page.screenshot(path=f'/tmp/dashboard-ui-file-picker-{width}.png', full_page=True)

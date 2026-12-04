@@ -70,7 +70,7 @@ def main():
                     route.fulfill(json=result, headers={'Access-Control-Allow-Origin': origin})
 
                 page.route('http://127.0.0.1:11434/**', ollama)
-                page.goto(origin)
+                page.goto(origin + '/#change-dataset')
                 page.locator('#upload').set_input_files(str(source))
                 page.locator('#inspectButton').click()
                 page.locator('#buildButton').click()
@@ -108,6 +108,24 @@ def main():
                 expect(page.locator('#accountPage')).to_be_visible()
                 navigate(page, 'overviewNav')
                 expect(page.locator('#overviewCards .value')).to_have_text('$30.00')
+
+                # Leaving the mounted workspace must flush the latest preferences,
+                # remove its viewport classes, and allow its authenticated recovery.
+                page.locator('#previewFilterButton').click()
+                page.locator('#product').select_option('Coffee')
+                page.locator('#previewFilterButton').click()
+                page.locator('.previewBrand').click()
+                expect(page.locator('#landing-title')).to_be_visible()
+                assert page.locator('#dashboardMain').count() == 0
+                assert page.evaluate('!document.body.classList.contains("previewMode") && !document.body.classList.contains("workspaceMode")')
+                assert not local
+                page.go_back()
+                expect(page.locator('#overviewCards .value')).to_have_text('$40.00')
+                expect(page.locator('#product')).to_have_value('Coffee')
+                assert 'landingMode' not in page.locator('body').get_attribute('class')
+                page.locator('#previewFilterButton').click()
+                page.locator('#product').select_option('Tea')
+                page.locator('#previewFilterButton').click()
 
                 page.locator('#openAiSettings').click()
                 page.locator('#connectBrowserOllama').click()
@@ -149,7 +167,7 @@ def main():
 
                 other_context = browser.new_context(**options)
                 other = other_context.new_page()
-                other.goto(origin)
+                other.goto(origin + '/#change-dataset')
                 other.evaluate('(id) => sessionStorage.setItem("business-insights-workspace-v1", id)', reference)
                 other.reload()
                 expect(other.locator('#setupStatus')).to_contain_text('previous dataset expired')
