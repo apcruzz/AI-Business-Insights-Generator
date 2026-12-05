@@ -27,7 +27,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", followHash);
   }, []);
   useEffect(() => {
-    if (!isLandingRoute(hash)) document.title = "AI Business Insights · Workspace";
+    if (!isLandingRoute(hash)) document.title = "ABI — AI Business Insights · Workspace";
   }, [hash]);
   // The public product page is independent of private datasets and AI connections.
   if (isLandingRoute(hash)) return <LandingPage accountIntent={hash === "#create-account" ? "register" : hash === "#sign-in" ? "sign-in" : null} />;
@@ -63,7 +63,7 @@ function Dashboard({accountPage, user}) {
       <OverviewPreview user={user} />
       <header className="dashboardHeader">
         <div className="dashboardIdentity">
-          <h1 id="dashboardTitle">AI Business Insights</h1>
+          <h1 id="dashboardTitle">ABI</h1>
           <small id="businessName">Your workspace</small>
         </div>
         <small className="headerDataset">

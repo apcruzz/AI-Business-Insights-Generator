@@ -39,7 +39,7 @@ export function AccountAccess({children, intent = "sign-in", embedded = false, o
   }, []);
   useEffect(() => { if (session && !session.authenticated) clearWorkspaceReference(); }, [session]);
   const Shell = embedded ? "div" : "main";
-  if (!session) return <Shell className={embedded ? "authEmbedded" : "authPage"}><section className="authCard"><p className="authEyebrow">BUSINESS INSIGHTS</p><h2 id="authTitle">{error ? "Connection interrupted" : "Opening your workspace…"}</h2>{error && <><p className="authError" role="alert">{error}</p><button className="authPrimary" onClick={load}>Try again</button></>}</section></Shell>;
+  if (!session) return <Shell className={embedded ? "authEmbedded" : "authPage"}><section className="authCard"><p className="authEyebrow">ABI · AI BUSINESS INSIGHTS</p><h2 id="authTitle">{error ? "Connection interrupted" : "Opening your workspace…"}</h2>{error && <><p className="authError" role="alert">{error}</p><button className="authPrimary" onClick={load}>Try again</button></>}</section></Shell>;
   // Mount the dashboard only after authentication; a fresh page also replaces pre-login client state.
   if (!session.authenticated) return <SignIn session={session} intent={intent} onSignedIn={onSignedIn} embedded={embedded} />;
   const accounts = session.authMode === "accounts";
@@ -83,8 +83,8 @@ function SignIn({session, intent, onSignedIn, embedded}) {
   const Shell = embedded ? "div" : "main";
   return <Shell className={embedded ? "authEmbedded" : "authPage"}>
     {!embedded && <div className="authIntroduction">
-      <a className="authHomeLink" href="#home">AI Business Insights · Product home</a>
-      <p className="authEyebrow">AI BUSINESS INSIGHTS</p>
+      <a className="authHomeLink" href="#home">ABI · Product home</a>
+      <p className="authEyebrow">ABI · AI BUSINESS INSIGHTS</p>
       <h1>Your data.<br />A clearer picture.</h1>
       <p>Turn your spreadsheets into useful dashboards and conversations.</p>
       <div className="authFeatures"><span>Interactive dashboards</span><span>Groq or your own local Ollama</span><span>Your own workspace</span></div>

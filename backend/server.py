@@ -118,7 +118,7 @@ def main():
     # Bind only to loopback; separate request threads allow the UI to respond during model work.
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(
-        f"Free Business Dashboard: http://127.0.0.1:{args.port}\n"
+        f"ABI — AI Business Insights: http://127.0.0.1:{args.port}\n"
         "Uploads are processed in memory. Optional cloud AI sends data context to the provider you select. Press Ctrl+C to stop.",
         flush=True,
     )
