@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {clearWorkspaceReference} from "./workspace-session.js";
 import "./accounts.css";
 
@@ -22,7 +22,7 @@ async function accountRequest(path, {method = "GET", body, token} = {}) {
   return value;
 }
 
-export function AccountAccess({children, intent = "sign-in"}) {
+export function AccountAccess({children, intent = "sign-in", embedded = false, onSignedIn = () => window.location.reload()}) {
   const [session, setSession] = useState(null);
   const [error, setError] = useState("");
   const load = async () => {
@@ -38,21 +38,27 @@ export function AccountAccess({children, intent = "sign-in"}) {
     return () => window.removeEventListener("pageshow", refreshRestoredPage);
   }, []);
   useEffect(() => { if (session && !session.authenticated) clearWorkspaceReference(); }, [session]);
-  if (!session) return <main className="authPage"><section className="authCard"><p className="authEyebrow">BUSINESS INSIGHTS</p><h1>{error ? "Connection interrupted" : "Opening your workspace…"}</h1>{error && <><p className="authError" role="alert">{error}</p><button className="authPrimary" onClick={load}>Try again</button></>}</section></main>;
+  const Shell = embedded ? "div" : "main";
+  if (!session) return <Shell className={embedded ? "authEmbedded" : "authPage"}><section className="authCard"><p className="authEyebrow">BUSINESS INSIGHTS</p><h2 id="authTitle">{error ? "Connection interrupted" : "Opening your workspace…"}</h2>{error && <><p className="authError" role="alert">{error}</p><button className="authPrimary" onClick={load}>Try again</button></>}</section></Shell>;
   // Mount the dashboard only after authentication; a fresh page also replaces pre-login client state.
-  if (!session.authenticated) return <SignIn session={session} intent={intent} onSignedIn={() => window.location.reload()} />;
+  if (!session.authenticated) return <SignIn session={session} intent={intent} onSignedIn={onSignedIn} embedded={embedded} />;
   const accounts = session.authMode === "accounts";
   // Keep the account page mounted while routes change, just like the dataset and conversation panels.
-  return children({user: session.user, accountPage: accounts ? <AccountPage session={session} /> : <>
+  return children({user: session.user, authMode: session.authMode, accountPage: accounts ? <AccountPage session={session} /> : <>
     <div className="accountPageHeading"><h1 id="accountTitle" tabIndex={-1}>Your account</h1><p className="sub">Your current workspace</p></div>
     <section className="panel accountInfo"><h2>{session.authMode === "demo" ? "Team demo access" : "Local workspace"}</h2><p>{session.authMode === "demo" ? "This demonstration uses team credentials managed by the service owner." : "You are running locally. Account registration is available on a hosted service configured for user accounts."}</p><p>Your uploaded dataset and conversations remain temporary. Keep your original file.</p><a href="#change-dataset">Choose a dataset →</a></section>
   </>});
 }
 
-function SignIn({session, intent, onSignedIn}) {
+function SignIn({session, intent, onSignedIn, embedded}) {
   const [registering, setRegistering] = useState(() => Boolean(session.registrationOpen && intent === "register"));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   useEffect(() => {
     setRegistering(Boolean(session.registrationOpen && intent === "register"));
     setError("");
@@ -67,19 +73,22 @@ function SignIn({session, intent, onSignedIn}) {
     setBusy(true);
     try {
       await accountRequest(registering ? "/api/auth/register" : "/api/auth/login", {method: "POST", body: values, token: session.token});
+      // Closing the landing panel must not let a late response redirect the visitor.
+      if (!mounted.current) return;
       clearWorkspaceReference();
       await onSignedIn();
-    } catch (error) { setError(error.message); }
-    finally { setBusy(false); }
+    } catch (error) { if (mounted.current) setError(error.message); }
+    finally { if (mounted.current) setBusy(false); }
   };
-  return <main className="authPage">
-    <div className="authIntroduction">
+  const Shell = embedded ? "div" : "main";
+  return <Shell className={embedded ? "authEmbedded" : "authPage"}>
+    {!embedded && <div className="authIntroduction">
       <a className="authHomeLink" href="#home">AI Business Insights · Product home</a>
       <p className="authEyebrow">AI BUSINESS INSIGHTS</p>
       <h1>Your data.<br />A clearer picture.</h1>
       <p>Turn your spreadsheets into useful dashboards and conversations.</p>
       <div className="authFeatures"><span>Interactive dashboards</span><span>Groq or your own local Ollama</span><span>Your own workspace</span></div>
-    </div>
+    </div>}
     <section className="authCard" aria-labelledby="authTitle">
       <div className="authTabs" role="group" aria-label="Account access">
         <button type="button" aria-pressed={!registering} disabled={busy} onClick={() => {setRegistering(false); setError("");}}>Sign in</button>
@@ -89,7 +98,7 @@ function SignIn({session, intent, onSignedIn}) {
       <p className="authDescription">{registering ? "Choose a username and a password to get started." : "Sign in to build your business dashboard."}</p>
       <form className="accountForm" id="authForm" method="post" onSubmit={submit} key={String(registering)}>
         {registering && <label htmlFor="registerDisplayName"><span>Display name <span className="optionalLabel">optional</span></span><input id="registerDisplayName" name="displayName" autoComplete="nickname" maxLength={80} /></label>}
-        <label htmlFor="authUsername">Username<input id="authUsername" name="username" autoComplete="username" autoCapitalize="none" spellCheck="false" required minLength={registering ? 3 : undefined} maxLength={32} pattern={registering ? "[A-Za-z0-9][A-Za-z0-9_.\\-]{2,31}" : undefined} aria-describedby={registering ? "usernameHelp" : undefined} /></label>
+        <label htmlFor="authUsername">Username<input id="authUsername" name="username" autoComplete="username" autoCapitalize="none" spellCheck="false" autoFocus={embedded} required minLength={registering ? 3 : undefined} maxLength={32} pattern={registering ? "[A-Za-z0-9][A-Za-z0-9_.\\-]{2,31}" : undefined} aria-describedby={registering ? "usernameHelp" : undefined} /></label>
         {registering && <small id="usernameHelp">3–32 letters, numbers, dots, underscores or hyphens.</small>}
         <label htmlFor="authPassword">Password<input id="authPassword" name="password" type="password" autoComplete={registering ? "new-password" : "current-password"} required minLength={registering ? 16 : undefined} maxLength={256} /></label>
         {registering && <><small>At least 16 characters. A long, unique passphrase works well.</small><label htmlFor="confirmRegistrationPassword">Confirm password<input id="confirmRegistrationPassword" name="confirmPassword" type="password" autoComplete="new-password" required minLength={16} maxLength={256} /></label></>}
@@ -99,7 +108,7 @@ function SignIn({session, intent, onSignedIn}) {
       <p className="authFootnote">Keep your original files. Uploaded datasets and conversations are temporary, and uploads are processed on the server even when you use local Ollama.</p>
       {!session.registrationOpen && <p className="authFootnote">New account registration is currently closed.</p>}
     </section>
-  </main>;
+  </Shell>;
 }
 
 function AccountPage({session}) {

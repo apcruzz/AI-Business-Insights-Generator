@@ -1,5 +1,6 @@
 import {useEffect, useId, useRef, useState} from "react";
 import {BUSINESSES, CHARTS} from "./business-config.js";
+import {AccountAccess} from "./AccountAccess.jsx";
 import "./landing.css";
 
 // These small, static fixtures power the public preview only. They never enter
@@ -167,11 +168,60 @@ const faqs = [
   ["What happens to my uploaded data?", "Datasets and AI conversations are temporary. Refresh can recover a workspace while its session-owned server cache is available, but expiry, eviction, or a server restart can require another upload. Keep your original file. Accounts are stored separately in PostgreSQL."],
 ];
 
-export function LandingPage() {
+function LandingAccountDialog({intent, onClose}) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current, trigger = document.activeElement;
+    element.showModal();
+    document.body.classList.add("landingAccountOpen");
+    return () => {
+      element.close();
+      document.body.classList.remove("landingAccountOpen");
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({preventScroll: true});
+    };
+  }, []);
+  const enterAfterSignIn = () => {
+    // Revalidate the newly issued HttpOnly session before mounting private data.
+    window.location.replace("#business-overview");
+    window.location.reload();
+  };
+  const keepFocusInPanel = event => {
+    if (event.key !== "Tab") return;
+    const controls = [...dialog.current.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+      .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  };
+  return <dialog ref={dialog} className="lpAccountDialog" aria-labelledby="authTitle"
+    onKeyDown={keepFocusInPanel}
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClick={event => {
+      if (event.target !== dialog.current) return;
+      const bounds = dialog.current.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+    }}>
+    <button className="lpAccountClose" type="button" aria-label="Close account panel" onClick={onClose}><Icon name="close" /></button>
+    <AccountAccess embedded intent={intent} onSignedIn={enterAfterSignIn}>
+      {({user, authMode}) => <section className="authCard lpAccountReady">
+        <span className="lpIconTile"><Icon name="lock" /></span>
+        <h2 id="authTitle">{authMode === "local" ? "Your local workspace" : "Welcome back"}</h2>
+        <p>{authMode === "local" ? "You’re running locally, so no account is needed. Sign in and account creation are available on the hosted website." : user ? `You’re signed in as ${user.displayName || user.username}.` : "Your team demo access is active."}</p>
+        <a className="lpButton" id="openWorkspace" href="#business-overview">{authMode === "local" ? "Open local workspace" : "Continue to dashboard"}</a>
+      </section>}
+    </AccountAccess>
+  </dialog>;
+}
+
+export function LandingPage({accountIntent = null}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const previousLandingHash = useRef(accountIntent ? "#home" : window.location.hash || "#home");
   const heroMotion = useReplayOnView();
   const closingMotion = useReplayOnView();
   const menuButton = useRef(null);
+  useEffect(() => { if (!accountIntent) previousLandingHash.current = window.location.hash || "#home"; }, [accountIntent]);
+  // Close only to a known product route, including when opening a direct account URL.
+  const closeAccount = () => window.location.replace(previousLandingHash.current);
   useEffect(() => {
     document.title = "AI Business Insights — A clearer direction for your business";
     document.body.classList.add("landingMode");
@@ -192,9 +242,21 @@ export function LandingPage() {
   }, [menuOpen]);
   return <div className="landingPage" id="home">
     <a className="lpSkipLink" href="#landing-content" onClick={event => {event.preventDefault(); document.getElementById("landing-content")?.focus();}}>Skip to content</a>
+    {accountIntent && <LandingAccountDialog intent={accountIntent} onClose={closeAccount} />}
     <header className="lpHeader"><div className="lpHeaderInner"><Brand /><nav className={`lpNavigation${menuOpen ? " lpNavigationOpen" : ""}`} id="landing-navigation" aria-label="Product navigation"><a href="#product">Product</a><a href="#how-it-works">How it works</a><a href="#ai-privacy">AI & privacy</a><a href="#faq">FAQs</a><a className="lpMobileSignIn" href="#sign-in">Sign in</a></nav><div className="lpHeaderActions"><a className="lpSignIn" href="#sign-in">Sign in</a><a className="lpButton lpButtonSmall" href="#create-account">Get started</a><button className="lpMenuButton" ref={menuButton} type="button" aria-label={menuOpen ? "Close product navigation" : "Open product navigation"} aria-expanded={menuOpen} aria-controls="landing-navigation" onClick={() => setMenuOpen(value => !value)}><Icon name={menuOpen ? "close" : "menu"} /></button></div></div></header>
     <main className="lpMain" id="landing-content" tabIndex={-1}>
-      <section className="lpHero lpContainer" aria-labelledby="landing-title"><div className="lpHeroAmbient" ref={heroMotion} data-replay="idle" aria-hidden="true"><i /><i /></div><div className="lpHeroCopy"><p className="lpEyebrow"><span />A LITTLE DATA. A LOT OF PERSPECTIVE.</p><h1 id="landing-title">Your numbers.<br />A clearer <span>direction.</span></h1><p className="lpHeroDescription">Turn the spreadsheets you already have into the insights you actually need. Explore your business, see what matters, and ask what’s next.</p><div className="lpHeroActions"><a className="lpButton" href="#create-account">Build your first dashboard</a><a className="lpButton lpButtonSecondary" href="#product"><Icon name="chart" size={16} />Explore the preview</a></div><div className="lpHeroReassurance"><span><Icon name="check" size={15} />Start with CSV or Excel</span><span><Icon name="check" size={15} />AI is optional</span></div><div className="lpHeroDetail"><span className="lpDetailLine" /><span>Less spreadsheet detective work.<br /><strong>More room for your next move.</strong></span></div></div><DashboardPreview /></section>
+      <section className="lpHero lpContainer" aria-labelledby="landing-title">
+        <div className="lpHeroAmbient" ref={heroMotion} data-replay="idle" aria-hidden="true"><i /><i /></div>
+        <div className="lpHeroCopy">
+          <h1 id="landing-title">Your numbers.<br />A clearer <span>direction.</span></h1>
+          <p className="lpHeroDescription">Turn your spreadsheets into clear dashboards and insights.</p>
+          <div className="lpHeroActions">
+            <a className="lpButton" href="#create-account">Get started</a>
+            <a className="lpButton lpButtonSecondary" href="#product"><Icon name="chart" size={16} />Explore preview</a>
+          </div>
+        </div>
+        <DashboardPreview />
+      </section>
       <div className="lpProofBand"><div className="lpContainer lpProofGrid"><div><strong>{Object.keys(BUSINESSES).length}</strong><span>business profiles</span></div><div><strong>{Object.keys(CHARTS).length}</strong><span>chart definitions</span></div><div><strong>CSV + Excel</strong><span>work with what you have</span></div><div><strong>Cloud or local</strong><span>choose your AI provider</span></div></div></div>
       <section className="lpSection lpContainer lpWorkflow" id="how-it-works" aria-labelledby="lp-workflow-title"><div className="lpSectionHeading"><p className="lpEyebrow">FROM SPREADSHEET TO SOMETHING USEFUL</p><h2 id="lp-workflow-title">Big-picture clarity.<br /><span>Small number of steps.</span></h2><p>You bring the data. We help you find the story.<br className="lpDesktopBreak" /> No dashboard built from scratch. No blank canvas.</p></div><WorkflowGraphic /><div className="lpSteps"><article><span className="lpStepIcon"><Icon name="upload" /></span><h3>Bring your spreadsheet</h3><p>Upload a sales file or start with a fictional sample. Confirm the columns so your numbers mean what they should.</p></article><article><span className="lpStepIcon"><Icon name="sliders" /></span><h3>Make it your business</h3><p>Choose the KPIs and charts that matter. Filter by dates, products, and categories to see the view you need.</p></article><article><span className="lpStepIcon"><Icon name="sparkle" /></span><h3>Find your next question</h3><p>Explore calculated insights or ask an AI assistant. See the supporting calculations alongside its explanation.</p></article></div></section>
       <section className="lpFeatureSection"><div className="lpContainer"><div className="lpFeatureHeading"><div><p className="lpEyebrow">PURPOSEFUL TOOLS. CLEARER DECISIONS.</p><h2>The detail you need.<br /><span>The perspective you want.</span></h2></div><p>From a quick morning check-in to a closer look at product performance, your workspace adapts to the question.</p></div><div className="lpFeatures"><article className="lpFeature lpFeatureWide"><span className="lpFeatureIcon"><Icon name="grid" size={23} /></span><h3>A dashboard that speaks your business.</h3><p>Business-specific chart recommendations for cafés, retail stores, salons, service shops, and more. Only show metrics your data can support.</p><div className="lpBusinessTags">{[["coffee", "Cafés"], ["bag", "Retail"], ["people", "Salons"], ["chart", "Service shops"]].map(([icon, label]) => <span key={label}><Icon name={icon} size={16} />{label}</span>)}</div></article><article className="lpFeature"><span className="lpFeatureIcon lpFeatureIconMint"><Icon name="chart" size={23} /></span><h3>Look closer. Stay oriented.</h3><p>Move from a focused business overview to a detailed, scrolling report with charts, summaries, and mapped dataset rows.</p><div className="lpDetailPreview" aria-hidden="true"><span><i /><i /><i /></span><div><i /><i /><i /></div></div></article><article className="lpFeature"><span className="lpFeatureIcon lpFeatureIconPeach"><Icon name="shield" size={23} /></span><h3>Evidence behind the explanation.</h3><p>Restricted SQL calculations use your selected records. Supporting tables help you check the numbers and put AI suggestions in perspective.</p><div className="lpVerifiedNote"><Icon name="check" size={16} />Your selection. Its supporting calculations.</div></article><article className="lpFeature lpFeatureWide lpFeatureQuiet"><span className="lpFeatureIcon"><Icon name="sliders" size={23} /></span><h3>Your data, at your pace.</h3><p>Customize KPI cards and chart types, explore filters, and keep working with Calculated answers whenever you prefer to go without a model.</p><div className="lpMiniFilters" aria-hidden="true"><span>Net sales</span><span>Gross margin</span><span>Matching orders</span><span>+ Your perspective</span></div></article></div></div></section>

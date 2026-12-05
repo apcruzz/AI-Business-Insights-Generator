@@ -52,17 +52,33 @@ def main():
             page = browser.new_page(viewport={'width': 1440, 'height': 1000})
             errors, requests, calls = [], [], []
             registration_open = True
+            auth_mode, authenticated, session_error = 'accounts', False, False
+            allow_workspace, login_behavior, pending_login = False, 'error', []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.on('request', lambda request: requests.append(request.url))
 
-            # Only account discovery is permitted when the visitor explicitly enters.
-            # Any model, dataset, or localhost request is a regression in this public preview.
+            # Model discovery is allowed only after an explicit workspace action.
+            # Authentication fixtures never contact a real account service.
             def api(route):
                 path = route.request.url.removeprefix(origin)
                 calls.append(path)
                 if path == '/api/auth/session':
-                    route.fulfill(json={'authMode': 'accounts', 'authenticated': False,
-                                        'registrationOpen': registration_open})
+                    if session_error:
+                        route.fulfill(status=503, json={'error': 'Synthetic account service interruption.'})
+                    else:
+                        route.fulfill(json={'authMode': auth_mode, 'authenticated': authenticated,
+                            'registrationOpen': registration_open, 'token': 'landing-test-csrf',
+                            'user': {'username': 'fictional.analyst', 'displayName': 'Fictional Analyst'} if authenticated and auth_mode == 'accounts' else None})
+                elif path == '/api/auth/login':
+                    assert route.request.headers.get('x-dashboard-token') == 'landing-test-csrf'
+                    if login_behavior == 'hold':
+                        pending_login.append(route)
+                    else:
+                        route.fulfill(status=401, json={'error': 'Username or password is incorrect.'})
+                elif allow_workspace and path == '/api/models':
+                    route.fulfill(json={'models': [], 'options': [], 'hosted': False})
+                elif allow_workspace and path == '/api/session':
+                    route.fulfill(json={'token': 'landing-test-csrf', 'hosted': False})
                 else:
                     errors.append('Unexpected API request: ' + path)
                     route.fulfill(status=503, json={'error': 'Unexpected test request.'})
@@ -123,10 +139,11 @@ def main():
                 if width > 1000:
                     layout = page.evaluate('''() => ({
                         header: document.querySelector('.lpHeader').getBoundingClientRect().bottom,
-                        intro: document.querySelector('.lpHeroCopy .lpEyebrow').getBoundingClientRect().top,
+                        introCenter: (() => { const r = document.querySelector('.lpHeroCopy').getBoundingClientRect(); return r.top + r.height / 2; })(),
+                        previewCenter: (() => { const r = document.querySelector('.lpPreviewWrap').getBoundingClientRect(); return r.top + r.height / 2; })(),
                         preview: document.querySelector('.lpPreviewWrap').getBoundingClientRect().top,
                     })''')
-                    assert layout['intro'] - layout['header'] <= 80, layout
+                    assert 16 <= layout['previewCenter'] - layout['introCenter'] <= 64, layout
                     assert layout['preview'] - layout['header'] <= 48, layout
                 if width <= 1000:
                     toggle = page.locator('.lpMenuButton')
@@ -154,20 +171,89 @@ def main():
             # CTA intent selects the correct existing form, never the private dashboard.
             page.locator('.lpHeader .lpButtonSmall').click()
             expect(page.locator('#authTitle')).to_have_text('Create your account')
+            expect(page.locator('#landing-title')).to_be_visible()
+            expect(page.locator('.lpAccountDialog')).to_be_visible()
             assert calls == ['/api/auth/session']
             assert page.locator('#dashboardMain').count() == 0
-            page.locator('.authHomeLink').click()
+            page.keyboard.press('Escape')
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+            expect(page.locator('.lpHeader .lpButtonSmall')).to_be_focused()
             expect(page.locator('#landing-title')).to_be_visible()
             assert 'workspaceMode' not in page.locator('body').get_attribute('class')
             page.locator('.lpSignIn').click()
             expect(page.locator('#authTitle')).to_have_text('Welcome back')
+            page.locator('.authTabs').get_by_role('button', name='Create account', exact=True).click()
+            expect(page.locator('#authTitle')).to_have_text('Create your account')
+            page.locator('.authTabs').get_by_role('button', name='Sign in', exact=True).click()
+            expect(page.locator('#authTitle')).to_have_text('Welcome back')
+            for _ in range(10):
+                page.keyboard.press('Tab')
+                assert page.locator('.lpAccountDialog').evaluate('el => el.contains(document.activeElement)')
+            page.locator('#authUsername').fill('fictional.analyst')
+            page.locator('#authPassword').fill('fictional-login-password')
+            page.locator('#authSubmit').click()
+            expect(page.get_by_role('alert')).to_have_text('Username or password is incorrect.')
+            expect(page.locator('.lpAccountDialog')).to_be_visible()
             page.go_back()
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
             expect(page.locator('#landing-title')).to_be_visible()
+
+            # Closing during a pending login must suppress its late redirect.
+            login_behavior = 'hold'
+            page.locator('.lpSignIn').click()
+            page.locator('#authUsername').fill('fictional.analyst')
+            page.locator('#authPassword').fill('fictional-login-password')
+            with page.expect_request('**/api/auth/login'):
+                page.locator('#authSubmit').click()
+            expect(page.locator('#authSubmit')).to_be_disabled()
+            page.keyboard.press('Escape')
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+            assert len(pending_login) == 1
+            pending_login.pop().fulfill(json={'ok': True})
+            page.wait_for_load_state('networkidle')
+            assert page.locator('#dashboardMain').count() == 0
+            expect(page).to_have_url(origin + '/#home')
+
             registration_open = False
             page.locator('.lpHeader .lpButtonSmall').click()
             expect(page.locator('#authTitle')).to_have_text('Welcome back')
             assert page.get_by_role('button', name='Create account', exact=True).count() == 0
+            page.mouse.click(2, 2)
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+            session_error = True
+            page.locator('.lpSignIn').click()
+            expect(page.get_by_role('alert')).to_have_text('Synthetic account service interruption.')
+            session_error = False
+            page.get_by_role('button', name='Try again', exact=True).click()
+            expect(page.locator('#authTitle')).to_have_text('Welcome back')
+            page.locator('.lpAccountClose').click()
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+
+            # Direct account URLs keep the landing page and close to a safe home URL.
+            page.goto(origin + '/#sign-in')
+            expect(page.locator('#authTitle')).to_have_text('Welcome back')
+            page.keyboard.press('Escape')
+            expect(page).to_have_url(origin + '/#home')
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+
+            authenticated = True
+            page.locator('.lpSignIn').click()
+            expect(page.locator('.lpAccountReady')).to_contain_text('Fictional Analyst')
+            assert page.locator('#dashboardMain').count() == 0
+            page.locator('.lpAccountClose').click()
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+            auth_mode = 'local'
+            page.locator('.lpSignIn').click()
+            expect(page.locator('#authTitle')).to_have_text('Your local workspace')
+            assert page.locator('#authForm').count() == 0
+            assert not any(path in ('/api/models', '/api/session') for path in calls)
+            allow_workspace = True
+            page.locator('#openWorkspace').click()
+            expect(page.locator('#inspectButton')).to_be_visible()
+            expect(page.locator('.lpAccountDialog')).to_have_count(0)
+            auth_mode, authenticated = 'accounts', False
             page.goto(origin + '/#detailed-dashboard')
+            page.reload()
             expect(page.locator('#authTitle')).to_have_text('Welcome back')
             assert page.locator('#dashboardMain').count() == 0
             # A new visitor's reduced-motion setting also suppresses decorative animation.
@@ -183,7 +269,8 @@ def main():
             browser.close()
             print('PASS: fictional interactive preview; no implicit API/local AI calls; responsive layouts; '
                   'compact hero/header; viewport animation replay/refresh/reduced motion; keyboard controls; '
-                  'FAQs; registration/sign-in/deep-link auth gates.')
+                  'FAQs; embedded sign-in/registration, CSRF/errors/late response, modal focus/close, '
+                  'local/authenticated entry, and deep-link auth gates.')
     finally:
         server.shutdown()
         server.server_close()
