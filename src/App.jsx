@@ -30,9 +30,9 @@ export default function App() {
     if (!isLandingRoute(hash)) document.title = "AI Business Insights · Workspace";
   }, [hash]);
   // The public product page is independent of private datasets and AI connections.
-  if (isLandingRoute(hash)) return <LandingPage />;
+  if (isLandingRoute(hash)) return <LandingPage accountIntent={hash === "#create-account" ? "register" : hash === "#sign-in" ? "sign-in" : null} />;
   // Authentication wraps the whole workspace so protected UI never mounts for signed-out visitors.
-  return <AccountAccess intent={hash === "#create-account" ? "register" : "sign-in"}>{({accountPage, user}) => <Dashboard accountPage={accountPage} user={user} />}</AccountAccess>;
+  return <AccountAccess>{({accountPage, user}) => <Dashboard accountPage={accountPage} user={user} />}</AccountAccess>;
 }
 
 function ConversationWindowButton({id, action, label}) {

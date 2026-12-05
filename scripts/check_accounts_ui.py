@@ -50,15 +50,17 @@ def main():
                 page.goto(origin)
                 expect(page.locator('#landing-title')).to_be_visible()
                 page.locator('.lpSignIn').click()
+                expect(page.locator('.lpAccountDialog')).to_be_visible()
+                expect(page.locator('#landing-title')).to_be_visible()
                 expect(page.locator('#authTitle')).to_have_text('Welcome back')
                 assert page.locator('#dashboardMain').count() == 0
                 assert not local_requests
                 for width, height in [(1440, 900), (390, 568), (320, 640)]:
                     page.set_viewport_size({'width': width, 'height': height})
-                    check_form_alignment(page, '.authCard')
-                    page.screenshot(path=f'/tmp/accounts-ui-sign-in-{width}.png', full_page=True)
+                    check_form_alignment(page, '.authCard', control_height=44)
+                    page.screenshot(path=f'/tmp/accounts-ui-sign-in-{width}.png')
                 page.set_viewport_size({'width': 1440, 'height': 900})
-                page.screenshot(path='/tmp/accounts-ui-sign-in.png', full_page=True)
+                page.screenshot(path='/tmp/accounts-ui-sign-in.png')
                 page.get_by_role('button', name='Create account', exact=True).click()
                 page.locator('#registerDisplayName').fill('Fictional Analyst')
                 page.locator('#authUsername').fill('browser.analyst')
@@ -69,11 +71,13 @@ def main():
                 page.locator('#confirmRegistrationPassword').fill(password)
                 for width, height in [(1440, 900), (390, 568), (320, 640)]:
                     page.set_viewport_size({'width': width, 'height': height})
-                    check_form_alignment(page, '.authCard')
-                    page.screenshot(path=f'/tmp/accounts-ui-register-{width}.png', full_page=True)
+                    check_form_alignment(page, '.authCard', control_height=44)
+                    page.screenshot(path=f'/tmp/accounts-ui-register-{width}.png')
                 page.set_viewport_size({'width': 1440, 'height': 900})
-                page.screenshot(path='/tmp/accounts-ui-register.png', full_page=True)
+                page.screenshot(path='/tmp/accounts-ui-register.png')
                 page.locator('#authSubmit').click()
+                expect(page).to_have_url(origin + '/#business-overview')
+                expect(page.locator('.lpAccountDialog')).to_have_count(0)
                 expect(page.locator('#inspectButton')).to_be_visible()
                 expect(page.locator('#accountButton')).to_be_visible()
                 assert not local_requests
@@ -84,6 +88,14 @@ def main():
                 page.locator('#loadSelectedCharts').click()
                 expect(page.locator('#dashboardMain')).to_be_visible()
                 expect(page.locator('#overviewAssistant')).to_be_visible()
+                # A signed-in visitor can reopen the landing panel and explicitly
+                # resume the same session-owned dataset without signing in again.
+                page.locator('.previewBrand').click()
+                page.locator('.lpSignIn').click()
+                expect(page.locator('.lpAccountReady')).to_contain_text('Fictional Analyst')
+                page.locator('#openWorkspace').click()
+                expect(page.locator('#overviewAssistant')).to_be_visible()
+                expect(page.locator('#previewSidebarDataset')).to_have_text('Cafe_Demo.csv')
                 # The included fictional sample also resumes in a cookie-authenticated account after refresh.
                 page.reload()
                 expect(page.locator('#overviewAssistant')).to_be_visible()
