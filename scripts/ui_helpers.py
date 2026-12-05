@@ -54,14 +54,14 @@ def check_menu(page, expect):
     expect(menu).to_be_hidden()
 
 
-def check_form_alignment(page, selector):
+def check_form_alignment(page, selector, control_height=None):
     """Form controls keep the shared size and fit their cards on narrow screens."""
     controls = page.locator(selector).locator('input:visible:not([type="checkbox"]):not([type="radio"]), select:visible')
     sizes = controls.evaluate_all('''els => els.map(el => {
         const box = el.getBoundingClientRect();
         return {id: el.id, x: box.x, right: box.right, height: box.height};
     })''')
-    target = 32 if page.viewport_size['width'] <= 760 else 36
+    target = control_height or (32 if page.viewport_size['width'] <= 760 else 36)
     for control in sizes:
         assert -.5 <= control['x'] and control['right'] <= page.viewport_size['width'] + .5, control
         assert abs(control['height'] - target) < 1, control

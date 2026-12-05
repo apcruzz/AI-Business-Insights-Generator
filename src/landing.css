@@ -1,6 +1,7 @@
 /* Product-page styles are scoped so the existing workspace keeps its own scale. */
 body.landingMode { margin: 0; height: auto; overflow: auto; background: #fcfdff; }
 body.landingMode #root { display: block; height: auto; }
+body.landingMode.landingAccountOpen { overflow: hidden; }
 .landingPage { --lp-ink: #19233f; --lp-muted: #6b758b; --lp-blue: #596aec; --lp-line: #e7eaf3; --font-body: 16px; --control-height: 44px; --control-padding: 16px; color: var(--lp-ink); background: #fcfdff; font: 400 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow: clip; }
 .landingPage *, .landingPage *::before, .landingPage *::after { box-sizing: border-box; }
 .landingPage :is(h1, h2, h3, h4, p) { margin: 0; }
@@ -34,23 +35,30 @@ body.landingMode #root { display: block; height: auto; }
 .landingPage .lpMenuButton { display: inline-flex; align-items: center; justify-content: center; width: 40px; --control-height: 40px; --control-padding: 0; border: 1px solid #e8ebf4; border-radius: 50%; background: transparent; color: #737d95; }
 .landingPage .lpMenuButton { display: none; }
 .lpMobileSignIn { display: none; }
+/* The native dialog traps focus while the product page stays visible behind it. */
+.lpAccountDialog { position: fixed; inset: 0; width: min(500px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 1px solid #dfe4f1; border-radius: 16px; background: white; color: var(--lp-ink); box-shadow: 0 24px 100px rgb(25 35 63 / 22%); }
+.lpAccountDialog::backdrop { background: rgb(25 35 63 / 36%); backdrop-filter: blur(5px); }
+.landingPage .lpAccountClose { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 36px; --control-height: 36px; --control-padding: 0; border: 1px solid #e7eaf3; border-radius: 8px; background: white; color: #5c6882; }
+.lpAccountDialog .authCard { padding: 52px 28px 28px; border: 0; border-radius: 0; box-shadow: none; }
+.lpAccountDialog .authCard h2 { margin: 24px 0 10px; font-size: 26px; line-height: 1.2; letter-spacing: -.5px; color: var(--lp-ink); }
+.lpAccountDialog .authDescription { margin-bottom: 24px; color: #5c6882; font-size: 15px; }
+.lpAccountDialog .authTabs { margin-top: 0; }
+.lpAccountDialog .accountForm label { color: #3b4762; font-size: 14px; }
+.lpAccountDialog .accountForm input { background: white; border-color: #dce2ef; }
+.lpAccountDialog .accountForm small { font-size: 13px; }
+.lpAccountDialog .authFootnote { margin-top: 20px; color: #5c6882; font-size: 13px; line-height: 1.6; }
+.lpAccountDialog .authError { margin: 0; color: #a32136; }
+.lpAccountReady > p { margin: 16px 0 24px; color: #5c6882; font-size: 16px; }
+.lpAccountReady .lpButton { width: 100%; }
 .landingPage .lpMain { max-width: none; margin: 0; padding: 0; outline: 0; }
 .lpHero { position: relative; display: grid; grid-template-columns: .86fr 1.14fr; align-items: start; gap: 50px; padding-block: 28px 48px; }
-.lpHeroCopy { position: relative; z-index: 1; padding-top: 36px; }
+.lpHeroCopy { position: relative; top: -60px; z-index: 1; align-self: center; text-align: center; }
 .lpEyebrow { color: #75829c; font-size: 14px; line-height: 1.6; letter-spacing: 1.8px; font-weight: 700; }
-.lpHeroCopy > .lpEyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 23px; font-size: 14px; letter-spacing: 1.5px; }
-.lpHeroCopy > .lpEyebrow > span { width: 7px; height: 7px; border-radius: 2px; background: #7886ef; transform: rotate(45deg); }
 .landingPage h1 { font-size: clamp(42px, 4.5vw, 65px); line-height: 1.11; letter-spacing: -3.1px; font-weight: 750; }
 .lpHero h1 span { color: #6471e9; }
-.lpHeroDescription { max-width: 440px; margin-top: 26px !important; color: #5c6882; font-size: 16px; line-height: 1.85; }
-.lpHeroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+.lpHeroDescription { max-width: 440px; margin-inline: auto !important; margin-top: 26px !important; color: #5c6882; font-size: 16px; line-height: 1.85; text-wrap: balance; }
+.lpHeroActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 31px; }
 .lpHeroActions .lpButton { padding-inline: 18px; font-size: 14px; }
-.lpHeroReassurance { display: flex; flex-wrap: wrap; gap: 19px; margin-top: 20px; color: #5c6882; font-size: 14px; }
-.lpHeroReassurance span { display: flex; gap: 6px; align-items: center; }
-.lpHeroReassurance svg { color: #82a49b; }
-.lpHeroDetail { display: flex; align-items: center; gap: 14px; margin-top: 45px; color: #5c6882; font-size: 14px; line-height: 1.8; }
-.lpHeroDetail strong { color: #748198; font-weight: 500; }
-.lpDetailLine { height: 34px; width: 2px; background: #dce1f2; }
 .lpHeroAmbient { position: absolute; inset: 0 -60px 0 30%; overflow: hidden; pointer-events: none; }
 .lpHeroAmbient i { position: absolute; width: 500px; height: 500px; right: -30px; top: 10px; border-radius: 50%; background: radial-gradient(circle, rgb(217 226 255 / 35%), transparent 67%); }
 .lpHeroAmbient i + i { top: 250px; right: 170px; width: 340px; height: 340px; background: radial-gradient(circle, rgb(224 220 255 / 30%), transparent 68%); }
@@ -242,7 +250,7 @@ body.landingMode #root { display: block; height: auto; }
 .lpDemoBusiness, .lpDemoDate, .lpMetricFoot, .lpDemoChartHeading > div > span { font-size: 12px; }
 .lpPreviewCaption { font-size: 12px; }
 .lpExampleFootnote { font-size: 13px; }
-.lpEyebrow, .lpHeroCopy > .lpEyebrow { font-size: 12px; color: #53618b; }
+.lpEyebrow { font-size: 12px; color: #53618b; }
 .lpFlowNode > span:not(.lpProcessHalo), .lpFlowNode small { font-size: 14px; }
 .lpFlowNode b { font-size: 18px; color: #35466a; }
 .lpHeroDescription { color: #5c6882; font-size: 17px; }
@@ -271,7 +279,7 @@ body.landingMode #root { display: block; height: auto; }
   .lpNavigation, .lpHeaderActions { gap: 18px; }
   .lpHero { gap: 30px; padding-block: 28px 48px; }
   .landingPage h1 { font-size: 51px; }
-  .lpHeroActions { flex-direction: column; align-items: flex-start; }
+  .lpHeroActions { flex-direction: column; align-items: center; }
   .lpDemoSidebar { width: 40px; padding-inline: 6px; }
   .lpDemoContent { padding: 18px 12px 12px; }
   .lpDemoMetric { padding: 12px 8px; }
@@ -284,12 +292,11 @@ body.landingMode #root { display: block; height: auto; }
 }
 @media (max-width: 1000px) {
   .lpHero { grid-template-columns: 1fr; gap: 44px; padding-block: 28px 48px; }
-  .lpHeroCopy { max-width: 620px; margin: auto; padding-top: 0; text-align: center; }
-  .lpHeroCopy > .lpEyebrow, .lpHeroActions, .lpHeroReassurance { justify-content: center; }
+  .lpHeroCopy { top: 0; max-width: 620px; margin: auto; padding-top: 0; text-align: center; }
+  .lpHeroActions { justify-content: center; }
   .lpHeroActions { flex-direction: row; align-items: stretch; }
   .landingPage h1 { font-size: 66px; letter-spacing: -3px; }
   .lpHeroDescription { max-width: 520px; }
-  .lpHeroDetail { display: none; }
   .lpPreviewWrap { width: min(700px, 100%); margin: auto; }
   .lpDemoContent { padding: 24px 20px 18px; }
   .lpDemoHeader h3 { font-size: 20px; }
@@ -325,11 +332,9 @@ body.landingMode #root { display: block; height: auto; }
   .lpNavigation { top: 67px; padding-inline: 24px; }
   .lpHero { padding-block: 24px 40px; gap: 36px; }
   .landingPage h1 { font-size: clamp(39px, 8vw, 58px); letter-spacing: -2px; }
-  .lpHeroCopy > .lpEyebrow { font-size: 11px; letter-spacing: 1px; margin-bottom: 20px; }
   .lpHeroDescription { font-size: 16px; line-height: 1.85; margin-top: 22px !important; }
   .lpHeroActions { gap: 12px; margin-top: 26px; }
   .lpHeroActions .lpButton { font-size: 14px; min-height: 48px; }
-  .lpHeroReassurance { font-size: 13px; gap: 14px; margin-top: 20px; }
   .lpPreviewControls { flex-direction: column; align-items: flex-start; gap: 12px; }
   .lpPreviewLabel { font-size: 12px; letter-spacing: .6px; }
   .lpIndustrySwitch { width: 100%; }
