@@ -10,9 +10,9 @@ export function OverviewPreview({user}) {
   // This component supplies navigation chrome only; dashboard.js reuses the existing charts and chat.
   return <>
     <aside id="previewSidebar" className="previewSidebar" aria-label="Workspace navigation" hidden>
-      <a className="previewBrand" href="#home" aria-label="AI Business Insights product home">
+      <a className="previewBrand" href="#home" aria-label="ABI — AI Business Insights product home">
         <span className="previewBrandMark" aria-hidden="true"><i /><i /><i /></span>
-        <span>AI Business<br /> Insights</span>
+        <span className="previewBrandText"><strong className="previewBrandName">ABI</strong><span className="previewBrandFull">AI Business Insights</span></span>
       </a>
       <p className="previewNavLabel">WORKSPACE</p>
       <nav className="previewNavigation" aria-label="Dashboard navigation">

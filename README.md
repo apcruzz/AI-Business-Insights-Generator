@@ -1,6 +1,6 @@
-# Free Business Dashboard
+# ABI — AI Business Insights
 
-A business dashboard with account access, CSV/Excel uploads, column suggestions, automatic charts, calculated insights, and optional AI conversations through Ollama, Google Gemini, or GroqCloud GPT-OSS 120B.
+ABI (AI Business Insights) is a business dashboard with account access, CSV/Excel uploads, column suggestions, automatic charts, calculated insights, and optional AI conversations through Ollama, Google Gemini, or GroqCloud GPT-OSS 120B.
 
 ## Product landing page
 

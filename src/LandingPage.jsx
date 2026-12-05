@@ -76,9 +76,9 @@ function Icon({name, size = 20, ...props}) {
 }
 
 function Brand({footer = false}) {
-  return <a className={`lpBrand${footer ? " lpBrandFooter" : ""}`} href="#home" aria-label="AI Business Insights home">
+  return <a className={`lpBrand${footer ? " lpBrandFooter" : ""}`} href="#home" aria-label="ABI — AI Business Insights home">
     <span className="lpBrandMark" aria-hidden="true"><i /><i /><i /></span>
-    <span>AI Business<span className="lpBrandSecond">Insights<span className="lpBrandPeriod">.</span></span></span>
+    <span><strong className="lpBrandName">ABI<span className="lpBrandPeriod">.</span></strong><span className="lpBrandSecond">AI Business Insights</span></span>
   </a>;
 }
 
@@ -223,7 +223,7 @@ export function LandingPage({accountIntent = null}) {
   // Close only to a known product route, including when opening a direct account URL.
   const closeAccount = () => window.location.replace(previousLandingHash.current);
   useEffect(() => {
-    document.title = "AI Business Insights — A clearer direction for your business";
+    document.title = "ABI — AI Business Insights";
     document.body.classList.add("landingMode");
     const followAnchor = () => {
       setMenuOpen(false);
@@ -264,6 +264,6 @@ export function LandingPage({accountIntent = null}) {
       <section className="lpFAQSection lpContainer" id="faq" aria-labelledby="lp-faq-title"><div><p className="lpEyebrow">A FEW THINGS WORTH KNOWING</p><h2 id="lp-faq-title">Good questions.<br /><span>Clear answers.</span></h2><p>Get to know the workspace<br />before you make it yours.</p></div><div className="lpFAQs">{faqs.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
       <section className="lpClosing lpContainer" aria-labelledby="lp-closing-title"><div className="lpClosingGraphic" ref={closingMotion} data-replay="idle" aria-hidden="true"><span /><span /><span /><span /></div><div><p className="lpEyebrow">YOUR DATA HAS SOMETHING TO SAY.</p><h2 id="lp-closing-title">Let’s make sense of it.</h2><p>Your next clear picture starts with a spreadsheet.</p></div><a className="lpButton lpButtonLight" href="#create-account">Get started with your data</a></section>
     </main>
-    <footer className="lpFooter lpContainer"><div><Brand footer /><p>Business data. In perspective.</p></div><nav aria-label="Footer navigation"><a href="#product">Explore the product</a><a href="#ai-privacy">AI & privacy</a><a href="https://github.com/apcruzz/AI-Business-Insights-Generator" target="_blank" rel="noopener noreferrer">Project & documentation</a><a href="#sign-in">Open your workspace</a></nav><div className="lpFooterBottom"><span>© {new Date().getFullYear()} AI Business Insights</span><span>Built for a clearer view.</span></div></footer>
+    <footer className="lpFooter lpContainer"><div><Brand footer /><p>Business data. In perspective.</p></div><nav aria-label="Footer navigation"><a href="#product">Explore the product</a><a href="#ai-privacy">AI & privacy</a><a href="https://github.com/apcruzz/AI-Business-Insights-Generator" target="_blank" rel="noopener noreferrer">Project & documentation</a><a href="#sign-in">Open your workspace</a></nav><div className="lpFooterBottom"><span>© {new Date().getFullYear()} ABI — AI Business Insights</span><span>Built for a clearer view.</span></div></footer>
   </div>;
 }

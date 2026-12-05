@@ -243,7 +243,7 @@ function markNavigation(hash) {
     else link.removeAttribute("aria-current");
   });
   const titles = {"#business-overview": "Business overview", "#detailed-dashboard": "Detailed dashboard", "#change-dataset": "Change dataset", "#account": "Your account"};
-  $("dashboardTitle").textContent = titles[hash] || "AI Business Insights";
+  $("dashboardTitle").textContent = titles[hash] || "ABI";
 }
 function showAccount(updateRoute = true) {
   // Hide other views without clearing their state; only saving account changes triggers a full reload.

@@ -49,7 +49,10 @@ body.previewMode .previewSidebar {
   font-weight: 750;
   line-height: 1.3;
 }
-.previewBrandMark { display: flex; align-items: flex-end; gap: 3px; height: 27px; }
+.previewBrandText { min-width: 0; }
+.previewBrandName { display: block; font-size: 24px; font-weight: 750; line-height: 1.1; letter-spacing: -.7px; }
+.previewBrandFull { display: block; margin-top: 3px; color: #667086; font-size: 12px; font-weight: 500; line-height: 1.3; }
+.previewBrandMark { display: flex; flex-shrink: 0; align-items: flex-end; gap: 3px; height: 27px; }
 .previewBrandMark i { display: block; width: 6px; border-radius: 2px; background: #6090ff; }
 .previewBrandMark i:nth-child(1) { height: 10px; background: #87b3ff; }
 .previewBrandMark i:nth-child(2) { height: 18px; }
